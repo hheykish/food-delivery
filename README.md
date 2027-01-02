@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="frontend/public/header_img.jpg" alt="EatSure — freshly prepared food, delivered hot" width="100%" />
+<img src="docs/screenshots/banner.jpg" alt="EatSure — freshly prepared food, delivered hot" width="100%" />
 
 # 🍽️ EatSure — Food Delivered Hot
 
