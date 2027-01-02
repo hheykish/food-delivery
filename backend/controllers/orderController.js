@@ -19,10 +19,16 @@ const emitOrder = (order, event = "order:updated") => {
     io.to("admins").emit(event, order);
 };
 
-const razorpay = new Razorpay({
-    key_id: process.env.RAZORPAY_KEY_ID,
-    key_secret: process.env.RAZORPAY_KEY_SECRET,
-});
+// Lazily configured: a missing key must not crash the whole API at boot.
+let razorpay = null;
+try {
+    if (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) {
+        razorpay = new Razorpay({
+            key_id: process.env.RAZORPAY_KEY_ID,
+            key_secret: process.env.RAZORPAY_KEY_SECRET,
+        });
+    }
+} catch { razorpay = null; }
 
 const pageParams = (req) => {
     const page = Math.max(1, parseInt(req.query.page) || 1);
@@ -46,6 +52,9 @@ const markPaid = async (order, razorpayPaymentId = "") => {
 // prices; any client-supplied amount is ignored.
 const placeOrder = async (req, res) => {
     try {
+        if (!razorpay) {
+            return res.json({ success: false, message: "Payments are not configured on the server yet" });
+        }
         const { items, address, couponCode, idempotencyKey } = req.body || {};
         if (!Array.isArray(items) || !items.length) {
             return res.json({ success: false, message: "Your cart is empty" });
