@@ -205,8 +205,8 @@ food-delivery/
 | Role | Email | Password |
 |---|---|---|
 | Admin | set via `ADMIN_EMAIL` in `backend/.env` | set via `ADMIN_PASSWORD` in `backend/.env` |
-| Customer (Akash) | `user@example.com` | see private `user.txt` |
-| Customer (Radhika) | `radhika@gmail.com` | see private `user.txt` |
+| Customer (Akash) | `user@example.com` | `user1234@` |
+| Customer (Radhika) | `radhika@gmail.com` | `user1234@` |
 
 Security-audit test accounts (`sec-test-…@example.com`, `refresh-debug-…@example.com`)
 were created during hardening verification and are safe to delete from MongoDB.
