@@ -1,5 +1,9 @@
 import foodModel from "../models/foodModel.js";
 import fs from 'fs'
+import { getIO } from "../socket.js";
+
+// every storefront updates its menu the moment the admin changes it
+const emitFoodChanged = (action, food) => getIO()?.emit("food:changed", { action, food });
 
 // all food list
 const listFood = async (req, res) => {
@@ -27,6 +31,7 @@ const addFood = async (req, res) => {
     })
     try {
         await food.save();
+        emitFoodChanged("added", food);
         res.json({ success: true, message: "Food Added" })
     } catch (error) {
         console.log(error);
@@ -42,6 +47,7 @@ const removeFood = async (req, res) => {
         fs.unlink(`uploads/${food.image}`, () => { })
 
         await foodModel.findByIdAndDelete(req.body.id)
+        emitFoodChanged("removed", { _id: req.body.id });
         res.json({ success: true, message: "Food Removed" })
 
     } catch (error) {

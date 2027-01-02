@@ -1,0 +1,106 @@
+/* Live delivery scene. Full-width like the footer, sitting flush above
+   its top edge; top fade blends it into the page above. */
+.live-anim {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    margin: -6px 0 0;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 34px, #000 calc(100% - 12px), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 34px, #000 calc(100% - 12px), transparent 100%);
+}
+.live-anim-svg { display: block; width: 100%; height: 238px; }
+
+/* rider crosses the whole scene, then loops */
+.la-rider-pan { animation: laPan 13s linear infinite; }
+@keyframes laPan {
+    0% { transform: translateX(-190px); }
+    100% { transform: translateX(1330px); }
+}
+.la-rider-bob { animation: laBob 0.55s ease-in-out infinite alternate; }
+@keyframes laBob {
+    from { transform: translateY(0) rotate(0deg); }
+    to { transform: translateY(-3px) rotate(-0.7deg); }
+}
+.la-wheel {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: laSpin 0.45s linear infinite;
+}
+@keyframes laSpin { to { transform: rotate(360deg); } }
+
+/* road dashes stream backwards for speed */
+.la-road-dash { animation: laDash 0.6s linear infinite; }
+@keyframes laDash { to { stroke-dashoffset: -60; } }
+
+/* dotted route ahead of the rider */
+.la-route { animation: laRouteDash 1.2s linear infinite; }
+@keyframes laRouteDash { to { stroke-dashoffset: -30; } }
+
+/* clouds drift slowly in opposite directions */
+.la-cloud-1 { animation: laDrift1 26s ease-in-out infinite alternate; }
+.la-cloud-2 { animation: laDrift2 34s ease-in-out infinite alternate; }
+.la-cloud-3 { animation: laDrift1 30s ease-in-out infinite alternate-reverse; }
+@keyframes laDrift1 { from { transform: translateX(-24px); } to { transform: translateX(30px); } }
+@keyframes laDrift2 { from { transform: translateX(22px); } to { transform: translateX(-28px); } }
+
+.la-sun { animation: laSunPulse 3.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes laSunPulse { from { transform: scale(1); opacity: 0.75; } to { transform: scale(1.12); opacity: 1; } }
+
+/* pins bounce gently, staggered */
+.la-pin { animation: laPinBob 1.6s ease-in-out infinite; }
+.la-pin-delay { animation-delay: 0.8s; }
+@keyframes laPinBob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+/* delivered badge pops in a loop */
+.la-badge { animation: laBadgePop 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes laBadgePop {
+    0%, 55%, 100% { transform: scale(1); }
+    65% { transform: scale(1.22); }
+    75% { transform: scale(0.96); }
+    85% { transform: scale(1.08); }
+}
+
+/* steam curls up from the delivery box */
+.la-steam { animation: laSteam 1.8s ease-in-out infinite; }
+.la-steam-2 { animation-delay: 0.6s; }
+@keyframes laSteam {
+    0% { opacity: 0; transform: translateY(3px); }
+    35% { opacity: 0.9; }
+    100% { opacity: 0; transform: translateY(-5px); }
+}
+
+/* Strip heights are tuned per breakpoint so the slice-cropped scene
+   always includes BOTH location pins (x=78 and x=1122 in the 1200-wide
+   viewBox): visible scene width = viewport aspect × 260 units. */
+@media (max-width: 1024px) {
+    .live-anim-svg { height: 170px; }
+}
+
+@media (max-width: 768px) {
+    .live-anim-svg { height: 135px; }
+}
+
+@media (max-width: 560px) {
+    .live-anim-svg { height: 92px; }
+}
+
+@media (max-width: 400px) {
+    .live-anim { margin-top: -2px; }
+    .live-anim-svg { height: 84px; }
+}
+
+/* pins/badge are small at phone scale — bump them up (independent scale
+   property composes with the bounce/pop animations) */
+@media (max-width: 560px) {
+    .la-pin { scale: 1.7; transform-box: fill-box; transform-origin: center bottom; }
+    .la-badge { scale: 1.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .live-anim * { animation: none !important; }
+    .la-rider-pan { transform: translateX(520px); }
+}

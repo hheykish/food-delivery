@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Admin avatar">
+  <rect width="240" height="240" fill="#FFEBDD"/>
+  <circle cx="120" cy="112" r="86" fill="#FFD9BE"/>
+  <!-- shoulders / shirt -->
+  <path d="M38 240c6-44 34-66 82-66s76 22 82 66z" fill="#2E3A59"/>
+  <path d="M104 176h32l-16 24z" fill="#FFFFFF"/>
+  <rect x="112" y="196" width="16" height="10" rx="5" fill="#FF4C24"/>
+  <!-- neck -->
+  <rect x="104" y="138" width="32" height="40" rx="10" fill="#A96A3B"/>
+  <!-- ears -->
+  <circle cx="66" cy="108" r="11" fill="#B97947"/>
+  <circle cx="174" cy="108" r="11" fill="#B97947"/>
+  <!-- face -->
+  <ellipse cx="120" cy="104" rx="56" ry="58" fill="#C4854F"/>
+  <!-- hair sides -->
+  <path d="M64 96c-2-34 24-52 56-52s58 18 56 52c-14-20-30-26-56-26s-42 6-56 26z" fill="#2B2118"/>
+  <!-- cap -->
+  <path d="M62 78a58 52 0 0 1 116 0z" fill="#FF4C24"/>
+  <path d="M52 82h136a8 8 0 0 1-8 12H60a8 8 0 0 1-8-12z" fill="#E63E18"/>
+  <circle cx="120" cy="30" r="7" fill="#E63E18"/>
+  <!-- headset band over cap sides + ear pads + mic -->
+  <path d="M58 86a64 64 0 0 1 10-38" fill="none" stroke="#23283B" stroke-width="9" stroke-linecap="round"/>
+  <path d="M182 86a64 64 0 0 0-10-38" fill="none" stroke="#23283B" stroke-width="9" stroke-linecap="round"/>
+  <rect x="50" y="92" width="17" height="30" rx="8" fill="#23283B"/>
+  <rect x="173" y="92" width="17" height="30" rx="8" fill="#23283B"/>
+  <rect x="55" y="100" width="7" height="14" rx="3.5" fill="#FF4C24"/>
+  <rect x="178" y="100" width="7" height="14" rx="3.5" fill="#FF4C24"/>
+  <path d="M182 122c2 22-12 34-34 36" fill="none" stroke="#23283B" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="146" cy="159" r="6" fill="#23283B"/>
+  <!-- brows -->
+  <path d="M88 104q12-7 24-1" fill="none" stroke="#2B2118" stroke-width="5" stroke-linecap="round"/>
+  <path d="M128 103q12-6 24 1" fill="none" stroke="#2B2118" stroke-width="5" stroke-linecap="round"/>
+  <!-- eyes -->
+  <ellipse cx="100" cy="118" rx="6" ry="8" fill="#FFFFFF"/>
+  <ellipse cx="140" cy="118" rx="6" ry="8" fill="#FFFFFF"/>
+  <circle cx="101" cy="119" r="3.6" fill="#241A12"/>
+  <circle cx="141" cy="119" r="3.6" fill="#241A12"/>
+  <!-- nose + smile + cheeks -->
+  <path d="M120 122v10q0 5 6 5" fill="none" stroke="#9A6132" stroke-width="4" stroke-linecap="round"/>
+  <path d="M102 144q18 14 36 0" fill="none" stroke="#7C4A21" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="84" cy="136" r="8" fill="#E8836B" opacity="0.55"/>
+  <circle cx="156" cy="136" r="8" fill="#E8836B" opacity="0.55"/>
+</svg>

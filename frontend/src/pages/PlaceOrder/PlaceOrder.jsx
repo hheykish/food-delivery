@@ -1,7 +1,6 @@
-import React, { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react';
 import './PlaceOrder.css'
 import { StoreContext } from '../../Context/StoreContext'
-import { assets } from '../../assets/assets';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import axios from 'axios';
@@ -20,7 +19,9 @@ const PlaceOrder = () => {
         phone: ""
     })
 
-    const { getTotalCartAmount, token, food_list, cartItems, url, setCartItems } = useContext(StoreContext);
+    const { getTotalCartAmount, token, food_list, cartItems, url, setCartItems, userAddress, coupon, setCoupon } = useContext(StoreContext);
+    const [submitting, setSubmitting] = useState(false);
+    const idempotencyKeyRef = useRef(null);
 
     const navigate = useNavigate();
 
@@ -32,29 +33,108 @@ const PlaceOrder = () => {
 
     const placeOrder = async (e) => {
         e.preventDefault()
+        if (submitting) return;
+        setSubmitting(true);
         let orderItems = [];
-        food_list.map(((item) => {
+        food_list.forEach((item) => {
             if (cartItems[item._id] > 0) {
-                let itemInfo = item;
-                itemInfo["quantity"] = cartItems[item._id];
-                orderItems.push(itemInfo)
+                orderItems.push({ _id: item._id, quantity: cartItems[item._id] });
             }
-        }))
+        })
+        if (!idempotencyKeyRef.current) {
+            idempotencyKeyRef.current = (window.crypto?.randomUUID?.() || `idem-${Date.now()}-${Math.random()}`);
+        }
         let orderData = {
             address: data,
             items: orderItems,
-            amount: getTotalCartAmount() + 5,
+            couponCode: coupon?.code || "",
+            idempotencyKey: idempotencyKeyRef.current,
         }
-        let response = await axios.post(url + "/api/order/place", orderData, { headers: { token } });
+        let response;
+        try {
+            response = await axios.post(url + "/api/order/place", orderData, { headers: { token } });
+        } catch {
+            setSubmitting(false);
+            toast.error("Could not reach the server. Please try again.");
+            return;
+        }
         if (response.data.success) {
-            const { session_url } = response.data;
-            window.location.replace(session_url);
+            const { order, orderId, key } = response.data;
+            if (!window.Razorpay) {
+                toast.error("Razorpay SDK failed to load. Please refresh.");
+                setSubmitting(false);
+                return;
+            }
+            const options = {
+                key,
+                amount: order.amount,
+                currency: order.currency,
+                name: "EatSure",
+                description: "Food Delivery Order",
+                order_id: order.id,
+                handler: async function (rzpResponse) {
+                    const verifyRes = await axios.post(url + "/api/order/verify", {
+                        orderId,
+                        razorpay_order_id: rzpResponse.razorpay_order_id,
+                        razorpay_payment_id: rzpResponse.razorpay_payment_id,
+                        razorpay_signature: rzpResponse.razorpay_signature,
+                    }, { headers: { token } });
+                    setSubmitting(false);
+                    if (verifyRes.data.success) {
+                        setCartItems({});
+                        setCoupon(null);
+                        idempotencyKeyRef.current = null;
+                        toast.success("Payment Successful");
+                        navigate("/myorders");
+                    } else {
+                        toast.error("Payment verification failed");
+                        navigate("/");
+                    }
+                },
+                modal: {
+                    ondismiss: async function () {
+                        await axios.post(url + "/api/order/verify", {
+                            orderId,
+                            success: "false",
+                        }, { headers: { token } });
+                        idempotencyKeyRef.current = null;
+                        setSubmitting(false);
+                        toast.info("Payment cancelled");
+                    },
+                },
+                prefill: {
+                    name: `${data.firstName} ${data.lastName}`,
+                    email: data.email,
+                    contact: data.phone,
+                },
+                theme: {
+                    color: "#ff6347",
+                },
+            };
+            const rzp = new window.Razorpay(options);
+            rzp.on("payment.failed", async function () {
+                await axios.post(url + "/api/order/verify", {
+                    orderId,
+                    success: "false",
+                }, { headers: { token } });
+                idempotencyKeyRef.current = null;
+                setSubmitting(false);
+                toast.error("Payment failed");
+            });
+            rzp.open();
         }
         else {
-            toast.error("Something Went Wrong")
+            setSubmitting(false);
+            toast.error(response.data.message || "Something Went Wrong")
         }
     }
 
+    // prefill with the saved address (updated live when changed via chat)
+    useEffect(() => {
+        if (userAddress) setData((prev) => ({ ...prev, ...userAddress }));
+    }, [userAddress])
+
+    /* eslint-disable react-hooks/exhaustive-deps -- run on mount / token change only */
     useEffect(() => {
         if (!token) {
             toast.error("to place an order sign in first")
@@ -64,6 +144,7 @@ const PlaceOrder = () => {
             navigate('/cart')
         }
     }, [token])
+    /* eslint-enable react-hooks/exhaustive-deps */
 
     return (
         <form onSubmit={placeOrder} className='place-order'>
@@ -91,12 +172,18 @@ const PlaceOrder = () => {
                     <div>
                         <div className="cart-total-details"><p>Subtotal</p><p>₹{getTotalCartAmount()}</p></div>
                         <hr />
-                        <div className="cart-total-details"><p>Delivery Fee</p><p>₹{getTotalCartAmount() === 0 ? 0 : 59}</p></div>
+                        <div className="cart-total-details"><p>Delivery Fee</p><p>{coupon?.deliveryDiscount > 0 ? <span><s>₹59</s> FREE</span> : `₹${getTotalCartAmount() === 0 ? 0 : 59}`}</p></div>
+                        {coupon?.discountAmount > 0 && (
+                            <>
+                                <hr />
+                                <div className="cart-total-details coupon-discount-row"><p>Coupon ({coupon.code})</p><p>− ₹{coupon.discountAmount}</p></div>
+                            </>
+                        )}
                         <hr />
-                        <div className="cart-total-details"><b>Total</b><b>₹{getTotalCartAmount() === 0 ? 0 : getTotalCartAmount() + 5}</b></div>
+                        <div className="cart-total-details"><b>Total</b><b>₹{Math.max(0, getTotalCartAmount() + (getTotalCartAmount() === 0 ? 0 : 59) - (coupon?.discountAmount || 0) - (coupon?.deliveryDiscount || 0))}</b></div>
                     </div>
                 </div>
-                <button className='place-order-submit' type='submit'>Proceed To Payment</button>
+                <button className='place-order-submit' type='submit' disabled={submitting}>{submitting ? 'Processing…' : 'Proceed To Payment'}</button>
             </div>
         </form>
     )

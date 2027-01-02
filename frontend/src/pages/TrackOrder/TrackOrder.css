@@ -1,0 +1,133 @@
+.track { padding: 48px 0 72px; max-width: 760px; }
+.track-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.track-head h2 { font-size: clamp(26px, 3vw, 34px); font-weight: 700; color: var(--ink); }
+.track-sub { color: var(--muted); font-size: 14px; margin-top: 6px; }
+.track-head-actions { display: flex; align-items: center; gap: 10px; }
+
+.track-card {
+    margin-top: 20px;
+    padding: 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+}
+.track-card h3 { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 14px; }
+
+.track-steps {
+    display: flex;
+    list-style: none;
+    padding: 0;
+}
+.track-step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    position: relative;
+    padding-top: 2px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+.track-step::before {
+    content: '';
+    position: absolute;
+    top: 9px;
+    left: 18px;
+    right: 0;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--border);
+}
+.track-step:last-child::before { display: none; }
+.track-step.is-done::before, .track-step.is-current::before { background: var(--brand); }
+.track-step-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 3px solid var(--border);
+    background: var(--surface);
+    position: relative;
+    z-index: 1;
+}
+.track-step.is-done .track-step-dot { border-color: var(--brand); background: var(--brand); }
+.track-step.is-current { color: var(--ink); font-weight: 700; }
+.track-step.is-current .track-step-dot { border-color: var(--brand); background: var(--brand); animation: pulseDot 1.8s infinite; }
+.track-step.is-done { color: var(--ink); }
+.track-hint { margin-top: 16px; font-size: 14px; color: var(--muted); }
+.track-cancelled { font-size: 15px; color: #b3261e; }
+.track-linklike {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    font-weight: 600;
+    color: var(--brand);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.track-items { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: var(--ink); }
+.track-items li { display: flex; justify-content: space-between; gap: 16px; }
+.track-total {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-size: 15px;
+}
+.track-items-text { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.track-muted { color: var(--muted); font-size: 14px; margin-top: 4px; line-height: 1.55; }
+
+.track-back { margin-top: 24px; font-size: 14px; font-weight: 600; }
+.track-back a { color: var(--brand); }
+.track-state { color: var(--muted); font-size: 15px; }
+.track-empty {
+    margin-top: 28px;
+    padding: 40px 24px;
+    text-align: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    color: var(--muted);
+}
+.track-btn {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 12px 24px;
+    border-radius: 10px;
+    background: var(--brand);
+    color: #fff;
+    font-weight: 600;
+    font-size: 14px;
+}
+.track-btn:hover { background: var(--brand-hover); }
+
+/* same live-pill / refresh-btn treatment as My Orders (page-scoped CSS) */
+.live-pill { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: #b9bec9; }
+.live-pill.is-live { color: #137333; }
+.live-pill.is-live .live-dot { background: #1e9e4a; animation: pulseDot 1.8s infinite; }
+.order-refresh-btn { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--navy); cursor: pointer; }
+.order-refresh-btn:hover { border-color: var(--brand); color: var(--brand); }
+.order-refresh-btn svg { width: 19px; height: 19px; display: block; }
+.order-refresh-btn .is-spinning { display: grid; animation: spinOnce .7s linear infinite; }
+@keyframes spinOnce { to { transform: rotate(360deg); } }
+
+@media (max-width: 560px) {
+    .track-step-label { font-size: 12px; }
+    .track-card { padding: 18px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .track-step.is-current .track-step-dot { animation: none; }
+}

@@ -1,6 +1,9 @@
 import { createContext, useEffect, useState } from "react";
-import { food_list, menu_list } from "../assets/assets";
+import PropTypes from 'prop-types';
+import { menu_list } from "../assets/assets";
 import axios from "axios";
+import { io } from "socket.io-client";
+// eslint-disable-next-line react-refresh/only-export-components -- context + provider intentionally co-located
 export const StoreContext = createContext(null);
 
 const StoreContextProvider = (props) => {
@@ -9,6 +12,13 @@ const StoreContextProvider = (props) => {
     const [food_list, setFoodList] = useState([]);
     const [cartItems, setCartItems] = useState({});
     const [token, setToken] = useState("")
+    const [socket, setSocket] = useState(null)
+    const [userAddress, setUserAddress] = useState(null)
+    // shared chat state: opened from the floating button, profile dropdown, or cart page
+    const [chatOpen, setChatOpen] = useState(false)
+    const [chatUnread, setChatUnread] = useState(0)
+    // applied coupon {code, discountAmount, deliveryDiscount} or null
+    const [coupon, setCoupon] = useState(null)
 
 
     const addToCart = async (itemId) => {
@@ -35,7 +45,7 @@ const StoreContextProvider = (props) => {
         for (const item in cartItems) {
             if (cartItems[item] > 0) {
                 let itemInfo = food_list.find((product) => product._id === item);
-                totalAmount += itemInfo.price * cartItems[item];
+                if (itemInfo) totalAmount += itemInfo.price * cartItems[item];
             }
         }
         return totalAmount;
@@ -47,9 +57,28 @@ const StoreContextProvider = (props) => {
     }
 
     const loadCartData = async (token) => {
-        const response = await axios.post(url + "/api/cart/get", {}, { headers: token });
-        setCartItems(response.data.cartData);
+        try {
+            const response = await axios.post(url + "/api/cart/get", {}, { headers: token });
+            if (response.data.success && response.data.cartData && typeof response.data.cartData === 'object') {
+                setCartItems(response.data.cartData);
+            } else if (response.data.code === 'TOKEN_EXPIRED' || /Not Authorized/.test(response.data.message || '')) {
+                // stale/rotated token (e.g. after a secret rotation): drop it
+                localStorage.removeItem("token");
+                localStorage.removeItem("refreshToken");
+                setToken("");
+                setCartItems({});
+            }
+        } catch {
+            setCartItems({});
+        }
     }
+
+    // keep context token in sync when the axios interceptor refreshes it
+    useEffect(() => {
+        const onRefreshed = () => setToken(localStorage.getItem("token") || "");
+        window.addEventListener('token-refreshed', onRefreshed);
+        return () => window.removeEventListener('token-refreshed', onRefreshed);
+    }, [])
 
     useEffect(() => {
         async function loadData() {
@@ -62,6 +91,33 @@ const StoreContextProvider = (props) => {
         loadData()
     }, [])
 
+    // one live socket for the whole app; reconnects with the JWT after sign-in/out
+    useEffect(() => {
+        const s = io(url, { auth: { token: token || undefined } });
+        setSocket(s);
+        const onUserUpdated = ({ address } = {}) => { if (address) setUserAddress(address); };
+        const onFoodChanged = () => { fetchFoodList(); };
+        const onCartUpdated = ({ cartData } = {}) => { if (cartData) setCartItems(cartData); };
+        // resync after a drop/reconnect so nothing changed while offline is missed
+        const onConnect = () => {
+            fetchFoodList();
+            if (localStorage.getItem("token")) loadCartData({ token: localStorage.getItem("token") }).catch(() => {});
+        };
+        s.on("user:updated", onUserUpdated);
+        s.on("food:changed", onFoodChanged);
+        s.on("cart:updated", onCartUpdated);
+        s.on("connect", onConnect);
+        return () => { s.off("user:updated", onUserUpdated); s.off("food:changed", onFoodChanged); s.off("cart:updated", onCartUpdated); s.off("connect", onConnect); s.disconnect(); };
+    }, [token])
+
+    // saved profile address (prefills checkout, kept in sync by chat)
+    useEffect(() => {
+        if (!token) { setUserAddress(null); return; }
+        axios.post(url + "/api/user/profile", {}, { headers: { token } })
+            .then((r) => { if (r.data.success && r.data.data.address) setUserAddress(r.data.data.address); })
+            .catch(() => {});
+    }, [token])
+
     const contextValue = {
         url,
         food_list,
@@ -73,7 +129,15 @@ const StoreContextProvider = (props) => {
         token,
         setToken,
         loadCartData,
-        setCartItems
+        setCartItems,
+        socket,
+        userAddress,
+        chatOpen,
+        setChatOpen,
+        chatUnread,
+        setChatUnread,
+        coupon,
+        setCoupon
     };
 
     return (
@@ -83,5 +147,9 @@ const StoreContextProvider = (props) => {
     )
 
 }
+
+StoreContextProvider.propTypes = {
+    children: PropTypes.node,
+};
 
 export default StoreContextProvider;

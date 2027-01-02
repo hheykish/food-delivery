@@ -1,0 +1,27 @@
+# Dependencies & builds
+node_modules/
+dist/
+dist-ssr/
+coverage/
+
+# Environment & secrets — never commit
+.env
+.env.*
+!.env.example
+user.txt
+
+# User-uploaded images (seed images already tracked stay tracked)
+backend/uploads/*
+
+# Logs & tooling artifacts
+*.log
+test-results/
+.playwright-mcp/
+.vite/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.sw?

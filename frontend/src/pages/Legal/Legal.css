@@ -1,0 +1,5 @@
+.legal { padding: 48px 0 72px; max-width: 760px; }
+.legal h1 { font-size: clamp(26px, 3vw, 36px); font-weight: 700; color: var(--ink); }
+.legal-updated { color: var(--muted); font-size: 13.5px; margin-top: 8px; }
+.legal h2 { font-size: 18px; font-weight: 700; color: var(--ink); margin-top: 28px; }
+.legal p { color: #3f4656; font-size: 15px; line-height: 1.7; margin-top: 8px; }

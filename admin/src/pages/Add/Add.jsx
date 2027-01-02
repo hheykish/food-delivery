@@ -1,8 +1,9 @@
-import React, { useState } from 'react'
+import { useState } from 'react';
 import './Add.css'
 import { assets,url } from '../../assets/assets';
 import axios from 'axios';
 import { toast } from 'react-toastify';
+import ImageCropper from '../../components/ImageCropper/ImageCropper';
 
 const Add = () => {
 
@@ -14,9 +15,11 @@ const Add = () => {
     });
 
     const [image, setImage] = useState(false);
+    const [cropFile, setCropFile] = useState(null);
 
     const onSubmitHandler = async (event) => {
         event.preventDefault();
+        if (!image) { toast.error("Please choose and crop an image first"); return; }
         const formData = new FormData();
         formData.append("name", data.name);
         formData.append("description", data.description);
@@ -53,7 +56,7 @@ const Add = () => {
                     <label htmlFor="image">
                         <img src={!image ? assets.upload_area : URL.createObjectURL(image)} alt="" />
                     </label>
-                    <input onChange={(e) => { setImage(e.target.files[0]) }} type="file" id="image" hidden required />
+                    <input onChange={(e) => { setCropFile(e.target.files[0] || null); e.target.value = "" }} type="file" id="image" accept="image/*" hidden />
                 </div>
                 <div className='add-product-name flex-col'>
                     <p>Product name</p>
@@ -84,6 +87,14 @@ const Add = () => {
                 </div>
                 <button type='submit' className='add-btn' >ADD</button>
             </form>
+            {cropFile && (
+                <ImageCropper
+                    file={cropFile}
+                    aspect={4 / 3}
+                    onConfirm={(f) => { setImage(f); setCropFile(null); toast.success("Photo cropped") }}
+                    onCancel={() => setCropFile(null)}
+                />
+            )}
         </div>
     )
 }

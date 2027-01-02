@@ -1,4 +1,5 @@
-import React, { useContext, useState } from 'react'
+import { useContext, useState } from 'react';
+import PropTypes from 'prop-types';
 import './LoginPopup.css'
 import { assets } from '../../assets/assets'
 import { StoreContext } from '../../Context/StoreContext'
@@ -36,6 +37,7 @@ const LoginPopup = ({ setShowLogin }) => {
         if (response.data.success) {
             setToken(response.data.token)
             localStorage.setItem("token", response.data.token)
+            if (response.data.refreshToken) localStorage.setItem("refreshToken", response.data.refreshToken)
             loadCartData({token:response.data.token})
             setShowLogin(false)
         }
@@ -68,5 +70,9 @@ const LoginPopup = ({ setShowLogin }) => {
         </div>
     )
 }
+
+LoginPopup.propTypes = {
+    setShowLogin: PropTypes.func,
+};
 
 export default LoginPopup

@@ -1,0 +1,108 @@
+.testimonials {
+    margin: 72px 0;
+}
+
+.testimonials-header {
+    text-align: center;
+    margin-bottom: 34px;
+}
+
+.testimonials-header h2 {
+    font-size: clamp(24px, 2.4vw, 34px);
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+}
+
+.testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.testimonial-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+    transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out), border-color 0.25s ease;
+    animation: fadeUp 0.6s var(--ease-out) both;
+}
+
+.testimonial-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: rgba(255, 76, 36, 0.28);
+}
+
+.testimonial-stars {
+    color: #FF4C24;
+    font-size: 16px;
+    letter-spacing: 2px;
+}
+
+.testimonial-quote {
+    color: var(--ink);
+    font-size: 14.5px;
+    line-height: 1.6;
+}
+
+.testimonial-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid #f1f3f6;
+    flex-wrap: wrap;
+}
+
+.testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.testimonial-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.testimonial-author strong {
+    display: block;
+    font-size: 14px;
+    color: var(--ink);
+}
+
+.testimonial-author span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.testimonial-dish {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--navy);
+    background: #f1f3f8;
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+
+@media (max-width: 950px) {
+    .testimonials-grid {
+        grid-template-columns: 1fr;
+    }
+}

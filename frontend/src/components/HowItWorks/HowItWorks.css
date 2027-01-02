@@ -1,0 +1,83 @@
+.how-it-works {
+    margin: 72px 0;
+}
+
+.how-header {
+    text-align: center;
+    margin-bottom: 36px;
+}
+
+.how-header h2 {
+    font-size: clamp(24px, 2.4vw, 34px);
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+}
+
+.how-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    position: relative;
+}
+
+.how-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 26px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.28s var(--ease-out), box-shadow 0.28s var(--ease-out), border-color 0.28s ease;
+    animation: fadeUp 0.6s var(--ease-out) both;
+}
+
+.how-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+    border-color: rgba(255, 76, 36, 0.28);
+}
+
+.how-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 18px;
+}
+
+.how-illustration {
+    width: 64px;
+    height: 64px;
+}
+
+.how-illustration svg {
+    width: 100%;
+    height: 100%;
+}
+
+.how-step-num {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--brand);
+    background: var(--brand-soft);
+    padding: 5px 12px;
+    border-radius: 999px;
+}
+
+.how-card h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 8px;
+}
+
+.how-card p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.55;
+}
+
+@media (max-width: 900px) {
+    .how-grid {
+        grid-template-columns: 1fr;
+    }
+}

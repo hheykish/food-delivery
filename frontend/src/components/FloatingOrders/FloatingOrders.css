@@ -1,0 +1,41 @@
+/* Persistent My Orders pill.
+   Bottom-left so it never collides with the chat button (bottom-right)
+   or toasts (top-right). */
+.floating-orders {
+    position: fixed;
+    left: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 90;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 48px;
+    padding: 12px 20px;
+    border: 1px solid rgba(255, 76, 36, 0.35);
+    border-radius: 999px;
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 12px 30px rgba(17, 24, 39, 0.16);
+    transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out), background 0.2s var(--ease-out);
+    animation: fadeUp 0.4s var(--ease-out) both;
+}
+.floating-orders svg { width: 19px; height: 19px; color: var(--brand); flex-shrink: 0; }
+.floating-orders:hover {
+    background: var(--brand);
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 16px 36px rgba(255, 76, 36, 0.38);
+}
+.floating-orders:hover svg { color: #ffffff; }
+.floating-orders:active { transform: scale(0.97); }
+
+@media (max-width: 560px) {
+    .floating-orders { left: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding: 11px 17px; font-size: 13.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .floating-orders { animation: none; transition: none; }
+}
