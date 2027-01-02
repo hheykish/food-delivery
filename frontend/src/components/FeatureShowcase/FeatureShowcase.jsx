@@ -3,7 +3,6 @@ import PropTypes from 'prop-types';
 import './FeatureShowcase.css'
 import { Link } from 'react-router-dom'
 import { StoreContext } from '../../Context/StoreContext'
-import { menu_list } from '../../assets/assets'
 
 // Layout adapted from the reference component: pill header, 2x2 feature
 // cards left, full-bleed illustrated centerpiece, menu highlights right.
@@ -54,10 +53,15 @@ const FeatureShowcase = () => {
     if (!highlights.includes(food)) highlights.push(food)
   }
 
-  const centerImage = foods[0] ? imgSrc(foods[0].image) : menu_list[0]?.menu_image
+  // centerpiece uses the site's original hero banner image
+  const centerImage = '/header_img.jpg'
 
   return (
     <section className='feature-showcase' aria-label='Why order from EatSure'>
+      <div className='feature-showcase-header'>
+        <span className='feature-showcase-eyebrow'>Why EatSure</span>
+        <h2>Made fresh, delivered the EatSure way</h2>
+      </div>
       <div className='feature-showcase-pill'>
         <span>Made Fresh Every Day</span>
         <Link to='/menu'>See All Menu</Link>

@@ -1,6 +1,24 @@
 /* Same rhythm as neighbouring home sections (HowItWorks: 72px block margin) */
 .feature-showcase { margin: 48px 0; }
 
+.feature-showcase-header { margin-bottom: 18px; }
+.feature-showcase-eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--brand);
+    margin-bottom: 6px;
+}
+.feature-showcase-header h2 {
+    font-size: clamp(24px, 2.4vw, 34px);
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+    line-height: 1.15;
+}
+
 .feature-showcase-pill {
     display: flex;
     justify-content: space-between;
